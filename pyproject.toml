@@ -1,0 +1,22 @@
+[project]
+name = "agentlens"
+version = "0.1.0"
+description = "Open-source tracing for LLM and AI-agent backends."
+readme = "README.md"
+requires-python = ">=3.12"
+license = { text = "MIT" }
+authors = [{ name = "Rishik" }]
+dependencies = [
+  "fastapi==0.115.6",
+  "uvicorn[standard]==0.34.0",
+  "SQLAlchemy==2.0.51",
+  "psycopg[binary]==3.2.13",
+  "pydantic-settings==2.7.1",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
