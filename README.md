@@ -10,6 +10,7 @@ AgentLens captures agent runs, spans, tool calls, latency, model metadata, token
 - Store runs, spans, tool calls, token usage, cost, and errors in Postgres
 - Query recent traces through `GET /v1/traces`
 - Fetch one trace with nested spans through `GET /v1/traces/{trace_id}`
+- Summarize trace volume, cost, latency, and errors through `GET /v1/stats/summary`
 - Use a small Python SDK to instrument code
 - Run everything locally with Docker Compose
 
@@ -30,6 +31,12 @@ Open the docs:
 
 ```text
 http://localhost:8000/docs
+```
+
+Fetch aggregate stats for a dashboard:
+
+```text
+http://localhost:8000/v1/stats/summary
 ```
 
 Send an example trace:

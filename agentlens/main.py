@@ -3,8 +3,8 @@ from sqlalchemy.orm import Session
 
 from agentlens.config import settings
 from agentlens.database import Base, engine, get_session
-from agentlens.schemas import HealthRead, TraceCreate, TraceRead, TraceSummary
-from agentlens.services import create_trace, get_trace, list_traces
+from agentlens.schemas import HealthRead, StatsSummary, TraceCreate, TraceRead, TraceSummary
+from agentlens.services import create_trace, get_stats_summary, get_trace, list_traces
 
 Base.metadata.create_all(bind=engine)
 
@@ -40,3 +40,11 @@ def read_trace(trace_id: str, session: Session = Depends(get_session)) -> TraceR
     if trace is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Trace not found")
     return TraceRead.model_validate(trace)
+
+
+@app.get("/v1/stats/summary", response_model=StatsSummary)
+def read_stats_summary(
+    environment: str | None = None,
+    session: Session = Depends(get_session),
+) -> StatsSummary:
+    return StatsSummary.model_validate(get_stats_summary(session, environment))

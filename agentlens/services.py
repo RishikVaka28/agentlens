@@ -1,4 +1,4 @@
-from sqlalchemy import Select, desc, select
+from sqlalchemy import Select, desc, func, select
 from sqlalchemy.orm import Session, selectinload
 
 from agentlens.models import TraceRun, TraceSpan
@@ -63,3 +63,41 @@ def list_traces(session: Session, limit: int = 50, environment: str | None = Non
 def get_trace(session: Session, trace_id: str) -> TraceRun | None:
     statement = select(TraceRun).where(TraceRun.id == trace_id).options(selectinload(TraceRun.spans))
     return session.scalar(statement)
+
+
+def get_stats_summary(session: Session, environment: str | None = None) -> dict[str, int | float | None]:
+    trace_filters = []
+    span_filters = []
+    if environment:
+        trace_filters.append(TraceRun.environment == environment)
+        span_filters.append(TraceRun.environment == environment)
+
+    trace_totals = session.execute(
+        select(
+            func.count(TraceRun.id),
+            func.coalesce(func.sum(TraceRun.total_prompt_tokens), 0),
+            func.coalesce(func.sum(TraceRun.total_completion_tokens), 0),
+            func.coalesce(func.sum(TraceRun.total_cost_usd), 0.0),
+            func.avg(TraceRun.latency_ms),
+        ).where(*trace_filters)
+    ).one()
+
+    span_count = session.scalar(
+        select(func.count(TraceSpan.id)).join(TraceRun).where(*span_filters)
+    )
+    error_count = session.scalar(
+        select(func.count(TraceSpan.id))
+        .join(TraceRun)
+        .where(TraceSpan.status == "error", *span_filters)
+    )
+
+    average_latency_ms = trace_totals[4]
+    return {
+        "trace_count": trace_totals[0],
+        "span_count": span_count or 0,
+        "error_count": error_count or 0,
+        "total_prompt_tokens": trace_totals[1],
+        "total_completion_tokens": trace_totals[2],
+        "total_cost_usd": round(trace_totals[3], 8),
+        "average_latency_ms": round(average_latency_ms, 2) if average_latency_ms is not None else None,
+    }

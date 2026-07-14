@@ -97,3 +97,13 @@ class TraceSummary(BaseModel):
 class HealthRead(BaseModel):
     status: str
     environment: str
+
+
+class StatsSummary(BaseModel):
+    trace_count: int
+    span_count: int
+    error_count: int
+    total_prompt_tokens: int
+    total_completion_tokens: int
+    total_cost_usd: float
+    average_latency_ms: float | None
