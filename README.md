@@ -39,11 +39,14 @@ Fetch aggregate stats for a dashboard:
 http://localhost:8000/v1/stats/summary
 ```
 
-Send an example trace:
+Send an example trace after the API is running:
 
 ```bash
-python3 examples/send_trace.py
+make example
 ```
+
+This uses the project's virtual environment and submits the trace to
+`http://localhost:8000` by default.
 
 ## Example Payload
 
